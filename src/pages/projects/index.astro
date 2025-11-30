@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ["all", "woodworking", "sewing", "other"] as const;
+---
+
+<BaseLayout title="Projects" description="Woodworking, sewing, and other projects">
+  <h1 class="text-3xl font-bold mb-8">Projects</h1>
+
+  {projects.length > 0 ? (
+    <>
+      <div class="flex gap-4 mb-8 text-sm">
+        {categories.map((cat) => (
+          <button
+            class="px-3 py-1 rounded-full border border-stone-300 hover:border-stone-500 data-[active]:bg-stone-900 data-[active]:text-white data-[active]:border-stone-900"
+            data-category={cat}
+            data-active={cat === "all" ? "" : undefined}
+          >
+            {cat.charAt(0).toUpperCase() + cat.slice(1)}
+          </button>
+        ))}
+      </div>
+      <div class="grid gap-6 md:grid-cols-2">
+        {projects.map((project) => (
+          <article
+            class="border border-stone-200 rounded-lg p-6 hover:border-stone-400 transition-colors"
+            data-category={project.data.category}
+          >
+            <a href={`/projects/${project.id}`}>
+              <span class="text-xs uppercase tracking-wide text-stone-500">
+                {project.data.category}
+              </span>
+              <h2 class="text-xl font-semibold mt-1">{project.data.title}</h2>
+              <p class="text-stone-600 mt-2">{project.data.description}</p>
+              <time class="text-stone-400 text-xs mt-3 block">
+                {project.data.pubDate.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long"
+                })}
+              </time>
+            </a>
+          </article>
+        ))}
+      </div>
+    </>
+  ) : (
+    <p class="text-stone-500">No projects yet. Check back soon!</p>
+  )}
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll("[data-category]") as NodeListOf<HTMLButtonElement>;
+  const articles = document.querySelectorAll("article[data-category]") as NodeListOf<HTMLElement>;
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const category = button.dataset.category;
+
+      buttons.forEach((b) => b.removeAttribute("data-active"));
+      button.setAttribute("data-active", "");
+
+      articles.forEach((article) => {
+        if (category === "all" || article.dataset.category === category) {
+          article.style.display = "";
+        } else {
+          article.style.display = "none";
+        }
+      });
+    });
+  });
+</script>

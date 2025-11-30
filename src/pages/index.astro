@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const recentPosts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const featuredProjects = (await getCollection("projects", ({ data }) => !data.draft && data.featured))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout title="Home">
+  <section class="mb-16">
+    <h1 class="text-4xl font-bold mb-4">Hey, I'm Zachery</h1>
+    <p class="text-xl text-stone-600 max-w-2xl">
+      Welcome to my corner of the internet. I write about woodworking, sewing,
+      and occasionally share prompts I've developed for working with LLMs.
+    </p>
+  </section>
+
+  {recentPosts.length > 0 && (
+    <section class="mb-16">
+      <h2 class="text-2xl font-semibold mb-6">Recent Posts</h2>
+      <div class="space-y-4">
+        {recentPosts.map((post) => (
+          <article class="border-l-2 border-stone-300 pl-4 hover:border-stone-500">
+            <a href={`/blog/${post.id}`} class="block">
+              <h3 class="text-lg font-medium">{post.data.title}</h3>
+              <p class="text-stone-600 text-sm">{post.data.description}</p>
+              <time class="text-stone-400 text-xs">
+                {post.data.pubDate.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric"
+                })}
+              </time>
+            </a>
+          </article>
+        ))}
+      </div>
+      <a href="/blog" class="inline-block mt-4 text-stone-600 hover:text-stone-900">
+        View all posts &rarr;
+      </a>
+    </section>
+  )}
+
+  {featuredProjects.length > 0 && (
+    <section>
+      <h2 class="text-2xl font-semibold mb-6">Featured Projects</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        {featuredProjects.map((project) => (
+          <article class="border border-stone-200 rounded-lg p-4 hover:border-stone-400">
+            <a href={`/projects/${project.id}`}>
+              <span class="text-xs uppercase tracking-wide text-stone-500">
+                {project.data.category}
+              </span>
+              <h3 class="text-lg font-medium mt-1">{project.data.title}</h3>
+              <p class="text-stone-600 text-sm mt-2">{project.data.description}</p>
+            </a>
+          </article>
+        ))}
+      </div>
+      <a href="/projects" class="inline-block mt-4 text-stone-600 hover:text-stone-900">
+        View all projects &rarr;
+      </a>
+    </section>
+  )}
+
+  {recentPosts.length === 0 && featuredProjects.length === 0 && (
+    <section class="text-center py-16 text-stone-500">
+      <p>Content coming soon...</p>
+    </section>
+  )}
+</BaseLayout>
